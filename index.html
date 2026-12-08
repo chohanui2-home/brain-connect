@@ -781,6 +781,17 @@ function adjacent(a, b, cols) {
 var ar = Math.floor(a / cols), ac = a % cols, br = Math.floor(b / cols), bc = b % cols;
 return Math.abs(ar - br) + Math.abs(ac - bc) === 1;
 }
+function handleTap(cell) {
+var pz = cur();
+if (!pz || cell < 0) { return false; }
+if (st.act >= 0) {
+var p = st.pl[st.act];
+if (p.length && cell === p[p.length - 1]) { return false; }
+if (p.length && adjacent(p[p.length - 1], cell, pz.cols)) { return extend(cell); }
+}
+if (begin(cell)) { return true; }
+return extend(cell);
+}
 function extend(cell) {
 var pz = cur(), c = st.act;
 if (c < 0 || st.complete) { return false; }
@@ -898,10 +909,7 @@ var rect = cv.getBoundingClientRect();
 st.dragging = true;
 st.pid = ev.pointerId;
 st.ptr = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
-var i = cellFrom(ev);
-if (i >= 0) {
-if (!begin(i)) { extend(i); }
-}
+handleTap(cellFrom(ev));
 render();
 updateText();
 }
@@ -1193,10 +1201,10 @@ stages: function () { return STAGES; },
 dots: function () { var pz = cur(); return pz.dots; },
 solution: function (c) { return cur().sol[c]; },
 colors: function () { return cur().colors; },
-tapCell: function (i) { var out = begin(i); if (!out) { out = extend(i); } render(); updateText(); return out; },
+tapCell: function (i) { var out = handleTap(i); render(); updateText(); return out; },
 beginCell: begin,
 extendCell: function (i) { var out = extend(i); render(); updateText(); return out; },
-dragStart: function (i) { st.dragging = true; st.pid = 1; if (!begin(i)) { extend(i); } render(); updateText(); },
+dragStart: function (i) { st.dragging = true; st.pid = 1; handleTap(i); render(); updateText(); },
 dragTo: function (i) { var out = extend(i); render(); updateText(); return out; },
 dragEnd: function () { st.dragging = false; st.pid = null; st.ptr = null; render(); },
 undo: undo,
